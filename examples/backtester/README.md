@@ -4,7 +4,7 @@ A complete, runnable backtester for the FlashAlpha Historical API. It replays th
 and exits from the same endpoint outputs you would read live, fills trades on real historical bid/ask quotes, and
 writes `trades.csv` and `equity.csv`. It produces the same results as the Python version, to the cent.
 
-Guide: [How to Backtest Options Strategies in Python](https://flashalpha.com/articles/how-to-backtest-options-strategies-python-flashalpha-historical-api).
+Guide: [How to Backtest Options Strategies in Python](https://flashalpha.com/articles/how-to-backtest-options-strategies-python-flashalpha-historical-api?utm_source=github&utm_medium=readme&utm_campaign=repo-flashalpha-historical-go&utm_content=backtester).
 The reference version is the [Python backtester](https://github.com/FlashAlpha-lab/flashalpha-historical-python/tree/main/examples/backtester).
 
 Requirements: Go 1.21 or later (standard library only) and an Alpha plan or higher.
