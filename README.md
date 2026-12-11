@@ -47,6 +47,8 @@ A GEX replay for AAPL, one expiry, at 11:30 ET on 2026-03-20:
 
 ```go
 gex, err := c.Gex(context.Background(), "AAPL", "2026-03-20T11:30:00", fh.WithExpiration("2026-03-27"))
+if err != nil { log.Fatal(err) }
+fmt.Println(gex)
 ```
 
 > Sample response, trimmed. Values are illustrative, not market data. Your key returns live numbers in the same shape.
@@ -55,7 +57,7 @@ gex, err := c.Gex(context.Background(), "AAPL", "2026-03-20T11:30:00", fh.WithEx
 {
   "symbol": "AAPL",
   "underlying_price": 250.0,
-  "as_of": "2026-03-20T15:30:00Z",
+  "as_of": "2026-03-20T11:30:00",
   "gamma_flip": 246.5,
   "gamma_flip_status": "available",
   "net_gex": 412500000,
