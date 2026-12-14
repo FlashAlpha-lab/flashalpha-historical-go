@@ -7,7 +7,7 @@ The Historical API answers questions like: "What did SPY's gamma flip look like 
 - **Install:** `go get github.com/FlashAlpha-lab/flashalpha-historical-go` (Go 1.21+, no external deps)
 - **Live SDK:** `go get github.com/FlashAlpha-lab/flashalpha-go` — identical method names + shapes, no `at=` parameter
 - **Sign up & API keys:** [https://flashalpha.com](https://flashalpha.com)
-- **Interactive playground:** [https://lab.flashalpha.com/swagger](https://lab.flashalpha.com/swagger)
+- **Interactive playground:** [https://flashalpha.com/docs/historical-playground](https://flashalpha.com/docs/historical-playground)
 
 The same `X-Api-Key` you use for the live API works here. The historical API requires an **Alpha plan or higher** on every endpoint.
 
@@ -89,5 +89,5 @@ c := fh.NewClient(os.Getenv("FLASHALPHA_API_KEY"))
 ## Documentation
 
 - [README](README.md) — full method tables, examples, error types
-- [Interactive Swagger playground](https://lab.flashalpha.com/swagger)
+- [Interactive playground](https://flashalpha.com/docs/historical-playground)
 - [FlashAlpha docs](https://flashalpha.com/docs)

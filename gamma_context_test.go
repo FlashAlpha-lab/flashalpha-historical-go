@@ -14,8 +14,8 @@ const gammaAt = "2026-10-09T15:55:00"
 
 type gammaRequest struct{ path, query string }
 
-// serveGammaFixture serves a real production replay captured on 2026-11-19 (lists
-// trimmed) byte for byte, and records the request.
+// serveGammaFixture serves a fixture byte for byte and records the request.
+// Fixtures contain synthetic values for response-shape tests.
 func serveGammaFixture(t *testing.T, status int, name string) (*Client, *gammaRequest) {
 	t.Helper()
 	body, err := os.ReadFile(filepath.Join("testdata", "gamma_context", name))
@@ -60,25 +60,25 @@ func TestExpiryImpactTypedBindsEveryLevel(t *testing.T) {
 		t.Fatalf("ExpiryImpactTyped: %v", err)
 	}
 
-	if r.Symbol != "SPY" || r.UnderlyingPrice != 778.405 || r.PricingBasis != "historical_quote_repriced_dated_inputs" || r.DataStatus != "partial" {
+	if r.Symbol != "SPY" || r.UnderlyingPrice != 500.0 || r.PricingBasis != "historical_quote_repriced_dated_inputs" || r.DataStatus != "partial" {
 		t.Errorf("metadata = %q %v %q %q", r.Symbol, r.UnderlyingPrice, r.PricingBasis, r.DataStatus)
 	}
-	if len(r.Reasons) != 4 || r.Reasons[0].Code != "historical_model_reconstruction" || r.Reasons[0].ContractCount != nil || r.Reasons[1].ContractCount == nil || *r.Reasons[1].ContractCount != 302 {
+	if len(r.Reasons) != 4 || r.Reasons[0].Code != "historical_model_reconstruction" || r.Reasons[0].ContractCount != nil || r.Reasons[1].ContractCount == nil || *r.Reasons[1].ContractCount != 300 {
 		t.Errorf("reasons = %+v", r.Reasons)
 	}
-	if r.QuoteAt == nil || *r.QuoteAt != "2026-10-09T19:55:00Z" || r.OiAsOf != nil || r.ObservedMaxStrike == nil || *r.ObservedMaxStrike != 1480 {
+	if r.QuoteAt == nil || *r.QuoteAt != "2026-10-09T19:55:00Z" || r.OiAsOf != nil || r.ObservedMaxStrike == nil || *r.ObservedMaxStrike != 750 {
 		t.Errorf("timestamps = %v %v %v", r.QuoteAt, r.OiAsOf, r.ObservedMaxStrike)
 	}
 
 	// Both provenance objects plus the version.
-	if r.EndpointVersion != "2026.09.30" || r.DataAsOf == nil || r.DataAsOf.Node != "f3" || r.DataAsOf.EquityFeed != nil {
+	if r.EndpointVersion != "2026.09.30" || r.DataAsOf == nil || r.DataAsOf.Node != "replay-1" || r.DataAsOf.EquityFeed != nil {
 		t.Errorf("data_as_of = %q %+v", r.EndpointVersion, r.DataAsOf)
 	}
-	if r.ArchiveAsOf == nil || r.ArchiveAsOf.Node != "f3" || r.ArchiveAsOf.OiFeed == nil || *r.ArchiveAsOf.OiFeed != "2026-10-08T20:00:00Z" {
+	if r.ArchiveAsOf == nil || r.ArchiveAsOf.Node != "replay-1" || r.ArchiveAsOf.OiFeed == nil || *r.ArchiveAsOf.OiFeed != "2026-10-08T20:00:00Z" {
 		t.Errorf("archive_as_of = %+v", r.ArchiveAsOf)
 	}
 
-	if r.SelectedExpiry != "2026-10-09" || len(r.AvailableExpiries) != 3 || r.Current.ContractCount != 12078 || r.Current.Status != nil {
+	if r.SelectedExpiry != "2026-10-09" || len(r.AvailableExpiries) != 3 || r.Current.ContractCount != 10000 || r.Current.Status != nil {
 		t.Errorf("selection = %q %v %+v", r.SelectedExpiry, r.AvailableExpiries, r.Current)
 	}
 	if r.ExcludingExpiry.Status == nil || *r.ExcludingExpiry.Status != "available" || r.ExcludedExpiry.ContractCount != 100 {
@@ -86,19 +86,19 @@ func TestExpiryImpactTypedBindsEveryLevel(t *testing.T) {
 	}
 
 	im := r.Impact
-	if im.RemovedGrossSharePct == nil || *im.RemovedGrossSharePct != 27.355976302706107 || im.NetSignChanged == nil || *im.NetSignChanged || im.NetSignAfter != "positive" {
+	if im.RemovedGrossSharePct == nil || *im.RemovedGrossSharePct != 24.0 || im.NetSignChanged == nil || *im.NetSignChanged || im.NetSignAfter != "positive" {
 		t.Errorf("impact = %+v", im)
 	}
-	if len(im.LargestGrossReductions) != 2 || im.LargestGrossReductions[0].Strike != 778 || im.LargestGrossReductions[0].RemainingNetGexUsd != 280859003.66476536 {
+	if len(im.LargestGrossReductions) != 2 || im.LargestGrossReductions[0].Strike != 500 || im.LargestGrossReductions[0].RemainingNetGexUsd != 200000000.0 {
 		t.Errorf("largest_gross_reductions = %+v", im.LargestGrossReductions)
 	}
-	if s := im.StrongestRemainingConcentrations; len(s) != 2 || s[1].Strike != 785 || s[1].ExcludedNetGexUsd != -186739.42129722596 {
+	if s := im.StrongestRemainingConcentrations; len(s) != 2 || s[1].Strike != 520 || s[1].ExcludedNetGexUsd != -200000.0 {
 		t.Errorf("strongest_remaining_concentrations = %+v", s)
 	}
-	if len(r.Strikes) != 3 || r.Strikes[2].Strike != 60 || r.Strikes[2].ExcludedGrossGexUsd != 0 {
+	if len(r.Strikes) != 3 || r.Strikes[2].Strike != 260 || r.Strikes[2].ExcludedGrossGexUsd != 0 {
 		t.Errorf("strikes = %+v", r.Strikes)
 	}
-	if len(r.Facts) != 2 || r.Facts[0].SupportingValues["expiry"] != "2026-10-09" || r.Facts[1].SupportingValues["underlying_price"] != 778.405 {
+	if len(r.Facts) != 2 || r.Facts[0].SupportingValues["expiry"] != "2026-10-09" || r.Facts[1].SupportingValues["underlying_price"] != 500.0 {
 		t.Errorf("facts = %+v", r.Facts)
 	}
 }
@@ -127,16 +127,16 @@ func TestStrikeDependencyTypedBindsEveryLevel(t *testing.T) {
 		t.Fatalf("StrikeDependencyTyped: %v", err)
 	}
 
-	if r.Strike != 670 || r.ContractCount != 60 || r.NetGexUsd != -95819046.48603098 || r.AnalysisType != "strike_attribution" {
+	if r.Strike != 670 || r.ContractCount != 60 || r.NetGexUsd != -80000000.0 || r.AnalysisType != "strike_attribution" {
 		t.Errorf("top level = %v %d %v %q", r.Strike, r.ContractCount, r.NetGexUsd, r.AnalysisType)
 	}
-	if r.DominantExpiry == nil || *r.DominantExpiry != "2026-12-18" || r.DominantExpirySharePct == nil || *r.DominantExpirySharePct != 29.844720445178503 {
+	if r.DominantExpiry == nil || *r.DominantExpiry != "2026-12-18" || r.DominantExpirySharePct == nil || *r.DominantExpirySharePct != 30.0 {
 		t.Errorf("dominant = %v %v", r.DominantExpiry, r.DominantExpirySharePct)
 	}
-	if r.ArchiveAsOf == nil || r.ArchiveAsOf.Node != "f3" || r.ArchiveAsOf.EquityOptionsFeed == nil || *r.ArchiveAsOf.EquityOptionsFeed != "2026-10-09T19:55:00Z" {
+	if r.ArchiveAsOf == nil || r.ArchiveAsOf.Node != "replay-1" || r.ArchiveAsOf.EquityOptionsFeed == nil || *r.ArchiveAsOf.EquityOptionsFeed != "2026-10-09T19:55:00Z" {
 		t.Errorf("archive_as_of = %+v", r.ArchiveAsOf)
 	}
-	if r.DataAsOf == nil || r.DataAsOf.Node != "f3" || r.EndpointVersion != "2026.09.30" {
+	if r.DataAsOf == nil || r.DataAsOf.Node != "replay-1" || r.EndpointVersion != "2026.09.30" {
 		t.Errorf("data_as_of = %q %+v", r.EndpointVersion, r.DataAsOf)
 	}
 
@@ -147,11 +147,11 @@ func TestStrikeDependencyTypedBindsEveryLevel(t *testing.T) {
 	if row.Expiry != "2026-10-13" || row.ValuationCutoffAt != "2026-10-13T20:00:00Z" || row.LastTradingAt != "2026-10-13T20:15:00Z" || row.CalendarDaysToExpiry != 4 {
 		t.Errorf("by_expiry[0] clocks = %+v", row)
 	}
-	if row.SettlementAt != nil || row.SettlementStatus != "unknown" || row.ShareOfStrikeGrossPct == nil || *row.ShareOfStrikeGrossPct != 0.0026251306222739787 {
+	if row.SettlementAt != nil || row.SettlementStatus != "unknown" || row.ShareOfStrikeGrossPct == nil || *row.ShareOfStrikeGrossPct != 0.01 {
 		t.Errorf("by_expiry[0] status = %+v", row)
 	}
 	// GammaTotals fields are promoted onto the row.
-	if row.GrossGexUsd != 3035.560157574413 || row.CallGexUsd != 0 || row.ContractCount != 2 || row.Status != nil {
+	if row.GrossGexUsd != 10000.0 || row.CallGexUsd != 0 || row.ContractCount != 2 || row.Status != nil {
 		t.Errorf("by_expiry[0] totals = %+v", row.GammaTotals)
 	}
 }

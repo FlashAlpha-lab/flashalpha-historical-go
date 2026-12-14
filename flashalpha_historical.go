@@ -5,6 +5,8 @@
 // returns the same response shape as the live API at that moment in history.
 //
 // Base URL: https://historical.flashalpha.com
+//
+// Docs: https://flashalpha.com/docs/historical-api
 package flashalphahistorical
 
 import (

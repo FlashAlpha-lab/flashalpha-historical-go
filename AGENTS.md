@@ -163,5 +163,5 @@ Error types: `*APIError` (base wrapper), `*AuthenticationError` (401), `*TierRes
 ## Links
 
 - API keys, signup, pricing: [flashalpha.com](https://flashalpha.com)
-- Interactive playground: [lab.flashalpha.com/swagger](https://lab.flashalpha.com/swagger)
+- Interactive playground: [flashalpha.com/docs/historical-playground](https://flashalpha.com/docs/historical-playground)
 - Full README and method tables: [README.md](README.md)

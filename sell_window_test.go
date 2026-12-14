@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const sellWindowBody = `{"symbol":"SPY","session":"2026-10-16","spot":772.255,"quoted_at":"2026-10-16T13:35:00Z","legs_indicative":false,"windows":[{"expiry":"2026-10-16","days_to_expiry":0,"action":"sell","candidates":[{"structure":"short_put","exit":"expiry","legs":[{"side":"sell","quantity":1,"type":"put","strike":769,"delta":-0.19,"bid":0.39,"ask":0.4}],"mid_credit":0.395}]},{"expiry":"2026-10-23","days_to_expiry":7,"action":"skip"},{"expiry":"2026-10-30","days_to_expiry":14,"action":"skip"},{"action":"unavailable"}],"endpoint_version":"2026.09.30","data_as_of":{"node":"f3"},"archive_as_of":{"node":"f3","equity_options_feed":"2026-10-16T13:35:00Z"}}`
+const sellWindowBody = `{"symbol":"SPY","session":"2026-10-16","spot":500.0,"quoted_at":"2026-10-16T13:35:00Z","legs_indicative":false,"windows":[{"expiry":"2026-10-16","days_to_expiry":0,"action":"sell","candidates":[{"structure":"short_put","exit":"expiry","legs":[{"side":"sell","quantity":1,"type":"put","strike":490,"delta":-0.2,"bid":1.0,"ask":1.2}],"mid_credit":1.1}]},{"expiry":"2026-10-23","days_to_expiry":7,"action":"skip"},{"expiry":"2026-10-30","days_to_expiry":14,"action":"skip"},{"action":"unavailable"}],"endpoint_version":"2026.09.30","data_as_of":{"node":"replay-1"},"archive_as_of":{"node":"replay-1","equity_options_feed":"2026-10-16T13:35:00Z"}}`
 
 func TestSellWindowTypedSendsAtAndBindsEveryField(t *testing.T) {
 	var path, query string
@@ -31,13 +31,13 @@ func TestSellWindowTypedSendsAtAndBindsEveryField(t *testing.T) {
 		t.Fatalf("windows = %+v", got.Windows)
 	}
 	trade := got.Windows[0].Candidates[0]
-	if trade.MidCredit == nil || *trade.MidCredit != 0.395 || trade.Legs[0].Strike != 769 || trade.Exit != "expiry" {
+	if trade.MidCredit == nil || *trade.MidCredit != 1.1 || trade.Legs[0].Strike != 490 || trade.Exit != "expiry" {
 		t.Errorf("trade = %+v", trade)
 	}
 	if got.Windows[3].Expiry != nil || got.Spot == nil || got.LegsIndicative == nil || *got.LegsIndicative {
 		t.Errorf("optionals = %+v", got)
 	}
-	if got.ArchiveAsOf == nil || got.ArchiveAsOf.Node != "f3" || got.EndpointVersion != "2026.09.30" {
+	if got.ArchiveAsOf == nil || got.ArchiveAsOf.Node != "replay-1" || got.EndpointVersion != "2026.09.30" {
 		t.Errorf("envelope = %q %+v", got.EndpointVersion, got.ArchiveAsOf)
 	}
 }

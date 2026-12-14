@@ -15,7 +15,7 @@ const envelopeBody = `{
   "net_gex": 1234.5,
   "endpoint_version": "2026.08.25",
   "data_as_of": {
-    "node": "f3",
+    "node": "replay-1",
     "equity_feed": null,
     "equity_options_feed": null,
     "index_feed": null,
@@ -27,7 +27,7 @@ const envelopeBody = `{
     "macro_feed": null
   },
   "archive_as_of": {
-    "node": "f3",
+    "node": "replay-1",
     "equity_feed": "2024-03-15T14:29:59.500Z",
     "equity_options_feed": "2024-03-15T14:29:58.100Z",
     "index_feed": null,
@@ -55,8 +55,8 @@ func TestEnvelopeFlattensThroughEmbedding(t *testing.T) {
 	if gex.ArchiveAsOf == nil {
 		t.Fatal("archive_as_of is nil; embedding did not flatten")
 	}
-	if gex.ArchiveAsOf.Node != "f3" {
-		t.Errorf("node = %q, want f3", gex.ArchiveAsOf.Node)
+	if gex.ArchiveAsOf.Node != "replay-1" {
+		t.Errorf("node = %q, want replay-1", gex.ArchiveAsOf.Node)
 	}
 	if got := deref(gex.ArchiveAsOf.EquityOptionsFeed); got != "2024-03-15T14:29:58.100Z" {
 		t.Errorf("archive equity_options_feed = %q", got)
