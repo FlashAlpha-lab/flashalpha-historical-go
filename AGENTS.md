@@ -4,7 +4,7 @@ Guidance for coding agents (Claude Code, Cursor, GitHub Copilot, etc.) working w
 
 ## What this SDK is
 
-`github.com/FlashAlpha-lab/flashalpha-historical-go` is the official Go client for the **FlashAlpha Historical API** — point-in-time replay of every live FlashAlpha analytics endpoint, minute-by-minute back to 2017-01-03. Same response shapes as the live API; every analytics method requires an `at=` query parameter (an ET wall-clock string, or a `time.Time` formatted via `FormatAt`).
+`github.com/FlashAlpha-lab/flashalpha-historical-go` is the official Go client for the **FlashAlpha Historical API** — point-in-time replay of the live FlashAlpha analytics endpoints, minute-by-minute back to 2017-01-03. Same response shapes as the live API; every analytics method requires an `at=` query parameter (an ET wall-clock string, or a `time.Time` formatted via `FormatAt`).
 
 Sister SDK for live data: `github.com/FlashAlpha-lab/flashalpha-go`. Same method names, same response shapes, no `at=` parameter.
 
