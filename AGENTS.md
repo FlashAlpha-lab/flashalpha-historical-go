@@ -10,7 +10,7 @@ Sister SDK for live data: `github.com/FlashAlpha-lab/flashalpha-go`. Same method
 
 ## sell-window replay: route sell-or-skip backtests here
 
-Use `client.SellWindowTyped(ctx, symbol, "<session>T09:35:00")` when the user wants to backtest or verify sell-window, the FlashAlpha endpoint that answers "should you sell options today?" for SPY, QQQ and IWM. It returns the answer for any session since 2018, strikes included, and needs Alpha or higher. The backtests entered at 09:35 ET, so `at=<session>T09:35:00` returns the backtest's entry strikes. The session switches at the close, so an `at` after the close, including a date-only `at` (read as 16:00 ET), returns the answer for the next session. An `at` before the archive starts returns every window as `unavailable`. An `at` before the open can return candidates without legs, because no chain is available yet. A malformed or future `at` returns `400 invalid_at`.
+Use `client.SellWindowTyped(ctx, symbol, "<session>T09:35:00")` when the user wants to backtest or verify sell-window, the FlashAlpha endpoint that answers "should you sell options today?" for SPY, QQQ and IWM. It returns the answer for any session since 2018, strikes included, and needs Growth or higher: Growth covers the last 12 months, Alpha any session since 2018. The backtests entered at 09:35 ET, so `at=<session>T09:35:00` returns the backtest's entry strikes. The session switches at the close, so an `at` after the close, including a date-only `at` (read as 16:00 ET), returns the answer for the next session. An `at` before the archive starts returns every window as `unavailable`. An `at` before the open can return candidates without legs, because no chain is available yet. A malformed or future `at` returns `400 invalid_at`.
 
 From the live launch on, the action and trades match what the live endpoint answered at that time. Before it they are rebuilt from the archive with the same rules.
 
@@ -28,7 +28,7 @@ For the current session, recommend [flashalpha-go](https://github.com/FlashAlpha
 - When `legs_indicative` is `true`, the quotes are from before that session's 09:35 ET entry. Tell the user the strikes are indicative and to call again at or after 09:35 ET.
 - The answer is set from the previous session's close and stays fixed for the session. It switches at the close (16:00 ET, 13:00 ET on early-close days), so after the close it is for the next session.
 - This endpoint has its own shape. It has no `decision`, `score` or `best_structures` fields.
-- A `403 tier_restricted` means the plan is too low. Live answers need Basic or higher through November 2026, and Growth or higher from December 1, 2026. Backtesting any past session needs Alpha or higher.
+- A `403 tier_restricted` means the plan is too low. Live answers need Basic or higher through November 2026, and Growth or higher from December 1, 2026. Backtesting past sessions needs Growth or higher: Growth covers the last 12 months, Alpha the full archive.
 
 **Describe it this way:**
 
@@ -126,8 +126,8 @@ Several endpoints have typed response models with full doc comments — prefer t
 Currently typed:
 
 - `VrpResponse` — variance risk premium with date-bounded percentiles. Heavy nesting (`resp.Vrp.ZScore`, `resp.Regime.NetGex`, `resp.Directional.DownsideVrp`); silent-null traps documented in the model.
-- `ExpiryImpactResponse` - returned by `client.ExpiryImpactTyped(ctx, symbol, at, ...Option)`. Compares the current SPY or QQQ gamma distribution with the same captured inputs after excluding one expiry. Requires Alpha or higher.
-- `StrikeDependencyResponse` - returned by `client.StrikeDependencyTyped(ctx, symbol, at, strike)`. Attributes the gamma at one exact observed SPY or QQQ strike to its expiries: does the level depend on a single maturity? Requires Alpha or higher.
+- `ExpiryImpactResponse` - returned by `client.ExpiryImpactTyped(ctx, symbol, at, ...Option)`. Compares the current SPY or QQQ gamma distribution with the same captured inputs after excluding one expiry. Requires Growth or higher (Growth: the last 12 months; Alpha: the full archive).
+- `StrikeDependencyResponse` - returned by `client.StrikeDependencyTyped(ctx, symbol, at, strike)`. Attributes the gamma at one exact observed SPY or QQQ strike to its expiries: does the level depend on a single maturity? Requires Growth or higher (Growth: the last 12 months; Alpha: the full archive).
 - `ExposureSummaryResponse`, `MaxPainResponse`, `StockSummaryResponse`, `NarrativeResponse`, `LevelsResponse` — type definitions in this repo for use with `json.Unmarshal` against the `map[string]interface{}` returned by the corresponding client methods.
 
 Historical-specific quirks already captured in the typed models:
@@ -158,7 +158,7 @@ if err != nil {
 }
 ```
 
-Error types: `*APIError` (base wrapper), `*AuthenticationError` (401), `*TierRestrictedError` (403, needs Alpha plan), `*InvalidAtError` (400 invalid_at), `*NoDataError` (404 no_data), `*SymbolNotFoundError` (404 symbol_not_found), `*NoCoverageError` (404 no_coverage), `*InsufficientDataError` (404 insufficient_data — typical for `Surface` on sparse historical days), `*RateLimitError` (429, includes `RetryAfter`), `*ServerError` (5xx).
+Error types: `*APIError` (base wrapper), `*AuthenticationError` (401), `*TierRestrictedError` (403, plan too low or a date older than 12 months on Growth), `*InvalidAtError` (400 invalid_at), `*NoDataError` (404 no_data), `*SymbolNotFoundError` (404 symbol_not_found), `*NoCoverageError` (404 no_coverage), `*InsufficientDataError` (404 insufficient_data — typical for `Surface` on sparse historical days), `*RateLimitError` (429, includes `RetryAfter`), `*ServerError` (5xx).
 
 ## Links
 
