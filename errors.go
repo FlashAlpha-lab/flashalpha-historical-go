@@ -25,7 +25,9 @@ type AuthenticationError struct{ *APIError }
 
 func (e *AuthenticationError) Error() string { return e.APIError.Error() }
 
-// TierRestrictedError — HTTP 403. Every Historical endpoint requires Alpha+.
+// TierRestrictedError — HTTP 403. The Historical API needs Growth or higher.
+// Growth covers the last 12 months (an older date returns required_plan "Alpha"
+// with earliest_date); Alpha covers the full archive and the Alpha-only endpoints.
 type TierRestrictedError struct {
 	*APIError
 	CurrentPlan  string
@@ -70,7 +72,9 @@ type InsufficientDataError struct{ *APIError }
 
 func (e *InsufficientDataError) Error() string { return e.APIError.Error() }
 
-// RateLimitError — HTTP 429. Daily quota is shared with the live API.
+// RateLimitError — HTTP 429: the daily quota (shared with the live API) is
+// exhausted, or more than 4 historical requests were in flight for the account
+// (concurrency_limit; retry when one completes).
 type RateLimitError struct {
 	*APIError
 	RetryAfter int

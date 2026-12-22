@@ -74,7 +74,8 @@ type SellWindowResponse struct {
 // returns the backtest's entry strikes. The session switches at the close: a date-only
 // `at` reads 16:00 ET and returns the answer for the next session.
 //
-// SPY, QQQ and IWM; any other symbol returns every window as unavailable. Requires Alpha+.
+// SPY, QQQ and IWM; any other symbol returns every window as unavailable. Requires Growth+
+// (Growth: the last 12 months; Alpha: any session since 2018).
 // Use SellWindowTyped for the typed response.
 func (c *Client) SellWindow(ctx context.Context, symbol, at string) (map[string]interface{}, error) {
 	return c.get(ctx, "/v1/strategies/sell-window/"+seg(symbol), url.Values{"at": []string{at}})

@@ -5,7 +5,8 @@ package flashalphahistorical
 //   - ExpiryImpact / ExpiryImpactTyped         - GET /v1/exposure/expiry-impact/{symbol}?at=...
 //   - StrikeDependency / StrikeDependencyTyped - GET /v1/exposure/strike-dependency/{symbol}?at=...
 //
-// Both typed responses share GammaContextMetadata. Requires Alpha+. Other symbols
+// Both typed responses share GammaContextMetadata. Requires Growth+ (Growth: the
+// last 12 months; Alpha: the full archive). Other symbols
 // return 422 unsupported_symbol.
 
 import (
@@ -173,8 +174,8 @@ type ExpiryImpactResponse struct {
 //
 // Replays the same calculation at `at` on historical.flashalpha.com. A date-only `at`
 // uses 15:55 ET. Results are model reconstructions from archived quotes; original
-// publication and OI revision times are unverified. Requires Alpha or higher. Other
-// symbols return 422 `unsupported_symbol`. Use ExpiryImpactTyped for the typed response.
+// publication and OI revision times are unverified. Requires Growth or higher
+// (Growth: the last 12 months; Alpha: the full archive). Other symbols return 422 `unsupported_symbol`. Use ExpiryImpactTyped for the typed response.
 func (c *Client) ExpiryImpact(ctx context.Context, symbol, at string, opts ...Option) (map[string]interface{}, error) {
 	return c.get(ctx, "/v1/exposure/expiry-impact/"+seg(symbol), buildAtParams(at, opts...))
 }
@@ -222,8 +223,8 @@ type StrikeDependencyResponse struct {
 //
 // Replays the same calculation at `at` on historical.flashalpha.com. A date-only `at`
 // uses 15:55 ET. Results are model reconstructions from archived quotes; original
-// publication and OI revision times are unverified. Requires Alpha or higher. Other
-// symbols return 422 `unsupported_symbol`. Use StrikeDependencyTyped for the typed
+// publication and OI revision times are unverified. Requires Growth or higher
+// (Growth: the last 12 months; Alpha: the full archive). Other symbols return 422 `unsupported_symbol`. Use StrikeDependencyTyped for the typed
 // response.
 func (c *Client) StrikeDependency(ctx context.Context, symbol, at string, strike float64) (map[string]interface{}, error) {
 	v := url.Values{}

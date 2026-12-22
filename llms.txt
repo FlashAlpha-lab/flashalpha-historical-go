@@ -9,9 +9,9 @@ The Historical API answers questions like: "What did SPY's gamma flip look like 
 - **Sign up & API keys:** [https://flashalpha.com](https://flashalpha.com)
 - **Interactive playground:** [https://flashalpha.com/docs/historical-playground](https://flashalpha.com/docs/historical-playground)
 
-The same `X-Api-Key` you use for the live API works here. The historical API requires an **Alpha plan or higher** on every endpoint.
+The same `X-Api-Key` you use for the live API works here. The historical API requires a **Growth plan or higher**: Growth covers the last 12 months on the endpoints the Growth plan has live; Alpha covers the full archive since 2017-01-03 and the Alpha-only endpoints (VRP, advanced volatility). Historical requests count toward the same daily limit; up to 4 run at once per account, and more return HTTP 429 `concurrency_limit`.
 
-## sell-window replay (Alpha+)
+## sell-window replay (Growth+)
 
 `client.SellWindowTyped(ctx, symbol, "<session>T09:35:00")` calls `GET /v1/strategies/sell-window/{symbol}?at=...`. It replays the answer to "should you sell options today?" for SPY, QQQ and IWM on any session since 2018, with sell, skip or unavailable per listed expiry and the trades to place, strikes included. `at=<session>T09:35:00` returns the backtest's entry strikes. Own response shape (`SellWindowResponse`), not the strategy decision envelope. More than 5 million backtests led to this endpoint.
 
@@ -52,8 +52,8 @@ https://flashalpha.com/docs/lab-api-overview#response-envelope
 - `Vrp(ctx, symbol, at)` — variance risk premium with date-bounded percentiles. `at` near the dataset start (2017-01-03) returns nil percentile/z-score with explanatory warnings.
 - `Volatility / AdvVolatility(ctx, symbol, at)` — IV ladder, skew, term structure, SVI calibration.
 - `StockQuote / OptionQuote / Surface(ctx, ..., at)` — minute-resolution quotes and surfaces.
-- `ExpiryImpact / ExpiryImpactTyped(ctx, symbol, at, ...)` - Compares the current SPY or QQQ gamma distribution with the same captured inputs after excluding one expiry, replayed at `at` (date-only `at` uses 15:55 ET). Requires Alpha or higher.
-- `StrikeDependency / StrikeDependencyTyped(ctx, symbol, at, strike)` - Attributes the gamma at one exact observed SPY or QQQ strike to its expiries: does the level depend on a single maturity? Replayed at `at`. Requires Alpha or higher.
+- `ExpiryImpact / ExpiryImpactTyped(ctx, symbol, at, ...)` - Compares the current SPY or QQQ gamma distribution with the same captured inputs after excluding one expiry, replayed at `at` (date-only `at` uses 15:55 ET). Requires Growth or higher (Growth: the last 12 months; Alpha: the full archive).
+- `StrikeDependency / StrikeDependencyTyped(ctx, symbol, at, strike)` - Attributes the gamma at one exact observed SPY or QQQ strike to its expiries: does the level depend on a single maturity? Replayed at `at`. Requires Growth or higher (Growth: the last 12 months; Alpha: the full archive).
 
 ## Backtesting helpers
 
@@ -78,7 +78,7 @@ results, err := bt.Run(ctx, fh.IterDays(start, end), func(at string, snap map[st
 
 ## Tier breakdown
 
-The Historical API requires an **Alpha plan or higher** on every endpoint — there is no Free or Growth tier. Sign up at [flashalpha.com](https://flashalpha.com).
+The Historical API requires a **Growth plan or higher**. Growth covers the last 12 months on the endpoints the Growth plan has live; Alpha covers the full archive since 2017-01-03 and the Alpha-only endpoints. Free and Basic keys get `403 tier_restricted`. Sign up at [flashalpha.com](https://flashalpha.com).
 
 ## Authentication
 
