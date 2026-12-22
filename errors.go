@@ -72,9 +72,9 @@ type InsufficientDataError struct{ *APIError }
 
 func (e *InsufficientDataError) Error() string { return e.APIError.Error() }
 
-// RateLimitError — HTTP 429. Historical requests do not count toward the daily
-// quota; a 429 means more than 4 historical requests were in flight for the
-// account (concurrency_limit). Retry when one completes.
+// RateLimitError — HTTP 429: the daily quota (shared with the live API) is
+// exhausted, or more than 4 historical requests were in flight for the account
+// (concurrency_limit; retry when one completes).
 type RateLimitError struct {
 	*APIError
 	RetryAfter int

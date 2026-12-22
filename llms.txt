@@ -9,7 +9,7 @@ The Historical API answers questions like: "What did SPY's gamma flip look like 
 - **Sign up & API keys:** [https://flashalpha.com](https://flashalpha.com)
 - **Interactive playground:** [https://flashalpha.com/docs/historical-playground](https://flashalpha.com/docs/historical-playground)
 
-The same `X-Api-Key` you use for the live API works here. The historical API requires a **Growth plan or higher**: Growth covers the last 12 months on the endpoints the Growth plan has live; Alpha covers the full archive since 2017-01-03 and the Alpha-only endpoints (VRP, advanced volatility). Historical requests do not count toward the daily limit; up to 4 run at once per account, and more return HTTP 429 `concurrency_limit`.
+The same `X-Api-Key` you use for the live API works here. The historical API requires a **Growth plan or higher**: Growth covers the last 12 months on the endpoints the Growth plan has live; Alpha covers the full archive since 2017-01-03 and the Alpha-only endpoints (VRP, advanced volatility). Historical requests count toward the same daily limit; up to 4 run at once per account, and more return HTTP 429 `concurrency_limit`.
 
 ## sell-window replay (Growth+)
 
